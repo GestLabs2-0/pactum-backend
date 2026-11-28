@@ -11,6 +11,7 @@ import { HttpExceptionFilter } from "@/shared/filters/httpExceptionFilter";
 import { SolanaModule } from "@/shared/solana/solana.module";
 import { HealthModule } from "@/src/health/health.module";
 import { MarketplacesModule } from "@/src/marketplacesService/marketplaces.module";
+import { OffersModule } from "@/src/offersService/offers.module";
 import { UsersModule } from "@/src/usersService/users.module";
 
 @Module({
@@ -27,6 +28,7 @@ import { UsersModule } from "@/src/usersService/users.module";
     HealthModule,
     UsersModule,
     MarketplacesModule,
+    OffersModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: ZodValidationPipe },

@@ -1,0 +1,1 @@
+export const FOR_MANAGING_OFFERS = Symbol("FOR_MANAGING_OFFERS");
