@@ -7,9 +7,10 @@ import { compose } from "@/src/agreementsService/app/compositionRoot";
 import { Agreement } from "@/src/agreementsService/entities/agreement.entity";
 import { DateRangeAgreement } from "@/src/agreementsService/entities/dateRangeAgreement.entity";
 import { FOR_MANAGING_AGREEMENTS } from "@/src/agreementsService/tokens";
+import { User } from "@/src/usersService/entities/user.entity";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Agreement, DateRangeAgreement])],
+  imports: [TypeOrmModule.forFeature([Agreement, DateRangeAgreement, User])],
   controllers: [AgreementsController],
   providers: [
     AgreementsRepoService,
