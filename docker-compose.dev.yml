@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pactum-postgres-dev
+    restart: unless-stopped
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_DATABASE:-pactum}
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${DB_USERNAME:-postgres} -d ${DB_DATABASE:-pactum}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - pactum-dev-network
+
+  dbgate:
+    image: dbgate/dbgate:latest
+    container_name: pactum-dbgate
+    restart: unless-stopped
+    ports:
+      - "${DBGATE_PORT:-8050}:3000"
+    environment:
+      CONNECTIONS: con1
+      LABEL_con1: Pactum Dev PostgreSQL
+      SERVER_con1: postgres
+      USER_con1: ${DB_USERNAME:-postgres}
+      PASSWORD_con1: ${DB_PASSWORD:-postgres}
+      PORT_con1: 5432
+      ENGINE_con1: postgres@dbgate-plugin-postgres
+      DATABASE_con1: ${DB_DATABASE:-pactum}
+    volumes:
+      - dbgate_data:/root/.dbgate
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - pactum-dev-network
+
+networks:
+  pactum-dev-network:
+    driver: bridge
+
+volumes:
+  postgres_dev_data:
+  dbgate_data:
