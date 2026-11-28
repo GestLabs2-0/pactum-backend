@@ -10,6 +10,7 @@ import { MarketplaceClient } from "@/src/marketplacesService/entities/marketplac
 import { MarketplaceIntegrator } from "@/src/marketplacesService/entities/marketplaceIntegrator.entity";
 import { MarketplaceProvider } from "@/src/marketplacesService/entities/marketplaceProvider.entity";
 import { FOR_MANAGING_MARKETPLACES } from "@/src/marketplacesService/tokens";
+import { User } from "@/src/usersService/entities/user.entity";
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { FOR_MANAGING_MARKETPLACES } from "@/src/marketplacesService/tokens";
       MarketplaceClient,
       MarketplaceIntegrator,
       MarketplaceArbiter,
+      User,
     ]),
   ],
   controllers: [MarketplacesController],
