@@ -1,0 +1,65 @@
+import { ForbiddenException, NotFoundException } from "@nestjs/common";
+
+import { AgreementsCore } from "@/src/agreementsService/app/agreementsCore";
+import type { Agreement } from "@/src/agreementsService/entities/agreement.entity";
+import type { ForAgreementsRepo } from "@/src/agreementsService/ports/drivens/ForAgreementsRepo";
+
+describe("AgreementsCore - getDetailByPda", () => {
+  const makeRepo = (): jest.Mocked<ForAgreementsRepo> => ({
+    findByPda: jest.fn(),
+    findDetailByPdaForUser: jest.fn(),
+  });
+
+  it("returns agreement detail for participant", async () => {
+    const repo = makeRepo();
+    const agreement = {
+      kind: "fixed" as const,
+      id: "agr-1",
+      pda: "11111111111111111111111111111111",
+    } as { kind: "fixed" } & Agreement;
+
+    repo.findDetailByPdaForUser.mockResolvedValue({
+      userExists: true,
+      isParticipant: true,
+      agreement,
+    });
+
+    const core = new AgreementsCore(repo);
+    const result = await core.getDetailByPda(
+      "11111111111111111111111111111111",
+      "did:privy:abc",
+    );
+    expect(result).toEqual(agreement);
+  });
+
+  it("throws ForbiddenException when user is not participant", async () => {
+    const repo = makeRepo();
+    repo.findDetailByPdaForUser.mockResolvedValue({
+      userExists: true,
+      isParticipant: false,
+      agreement: { kind: "fixed" } as { kind: "fixed" } & Agreement,
+    });
+
+    const core = new AgreementsCore(repo);
+    await expect(
+      core.getDetailByPda(
+        "11111111111111111111111111111111",
+        "did:privy:other",
+      ),
+    ).rejects.toThrow(ForbiddenException);
+  });
+
+  it("throws NotFoundException when agreement does not exist", async () => {
+    const repo = makeRepo();
+    repo.findDetailByPdaForUser.mockResolvedValue({
+      userExists: true,
+      isParticipant: false,
+      agreement: null,
+    });
+
+    const core = new AgreementsCore(repo);
+    await expect(
+      core.getDetailByPda("11111111111111111111111111111111", "did:privy:abc"),
+    ).rejects.toThrow(NotFoundException);
+  });
+});
