@@ -1,15 +1,30 @@
 import { Module } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
-import { AppController } from "./app.controller";
-import { AppService } from "./app.service";
+import { ConfigModule, ConfigService } from "@nestjs/config";
+import { APP_FILTER, APP_PIPE } from "@nestjs/core";
+import { TypeOrmModule } from "@nestjs/typeorm";
+import { ZodValidationPipe } from "nestjs-zod";
+
+import { AuthModule } from "@/shared/auth/auth.module";
+import { CacheModule } from "@/shared/cache/cache.module";
+import { buildTypeOrmOptionsFromConfig } from "@/shared/database/databaseOptions";
+import { HttpExceptionFilter } from "@/shared/filters/httpExceptionFilter";
+import { SolanaModule } from "@/shared/solana/solana.module";
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
+    ConfigModule.forRoot({ isGlobal: true, cache: true }),
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) =>
+        buildTypeOrmOptionsFromConfig(config),
     }),
+    AuthModule,
+    CacheModule,
+    SolanaModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    { provide: APP_PIPE, useClass: ZodValidationPipe },
+    { provide: APP_FILTER, useClass: HttpExceptionFilter },
+  ],
 })
 export class AppModule {}
