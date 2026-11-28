@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
 import { SolanaService } from "@/shared/solana/solana.service";
@@ -23,9 +24,12 @@ import { IndexerWorker } from "@/src/indexerService/workers/indexer.worker";
     },
     {
       provide: INDEXER_WORKER,
-      inject: [SolanaService, FOR_INDEXING_EVENTS],
-      useFactory: (solana: SolanaService, indexer: ForIndexingEvents) =>
-        new IndexerWorker(solana, indexer),
+      inject: [SolanaService, FOR_INDEXING_EVENTS, ConfigService],
+      useFactory: (
+        solana: SolanaService,
+        indexer: ForIndexingEvents,
+        configService: ConfigService,
+      ) => new IndexerWorker(solana, indexer, configService),
     },
   ],
   exports: [TypeOrmModule],
