@@ -13,6 +13,7 @@ import { AgreementsModule } from "@/src/agreementsService/agreements.module";
 import { HealthModule } from "@/src/health/health.module";
 import { MarketplacesModule } from "@/src/marketplacesService/marketplaces.module";
 import { OffersModule } from "@/src/offersService/offers.module";
+import { ReviewsModule } from "@/src/reviewsService/reviews.module";
 import { UsersModule } from "@/src/usersService/users.module";
 
 @Module({
@@ -31,6 +32,7 @@ import { UsersModule } from "@/src/usersService/users.module";
     MarketplacesModule,
     OffersModule,
     AgreementsModule,
+    ReviewsModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: ZodValidationPipe },
