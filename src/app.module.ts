@@ -10,6 +10,7 @@ import { buildTypeOrmOptionsFromConfig } from "@/shared/database/databaseOptions
 import { HttpExceptionFilter } from "@/shared/filters/httpExceptionFilter";
 import { SolanaModule } from "@/shared/solana/solana.module";
 import { AgreementsModule } from "@/src/agreementsService/agreements.module";
+import { ChatModule } from "@/src/chatService/chat.module";
 import { DisputesModule } from "@/src/disputesService/disputes.module";
 import { HealthModule } from "@/src/health/health.module";
 import { IndexerModule } from "@/src/indexerService/indexer.module";
@@ -37,6 +38,7 @@ import { UsersModule } from "@/src/usersService/users.module";
     ReviewsModule,
     IndexerModule,
     DisputesModule,
+    ChatModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: ZodValidationPipe },
