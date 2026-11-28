@@ -76,9 +76,6 @@ export class Agreement extends BaseEntity {
   @Column({ type: "jsonb", nullable: true, name: "deliverable_note" })
   deliverableNote!: DeliverableNote | null;
 
-  @Column({ type: "varchar", length: 64, name: "state_hash" })
-  stateHash!: string;
-
   @Column({ type: "boolean", default: false, name: "client_reviewed" })
   clientReviewed!: boolean;
 

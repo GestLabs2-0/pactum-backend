@@ -5,10 +5,11 @@ import { AgreementsRepoService } from "@/src/agreementsService/adapters/drivens/
 import { AgreementsController } from "@/src/agreementsService/adapters/drivers/agreements.controller";
 import { compose } from "@/src/agreementsService/app/compositionRoot";
 import { Agreement } from "@/src/agreementsService/entities/agreement.entity";
+import { DateRangeAgreement } from "@/src/agreementsService/entities/dateRangeAgreement.entity";
 import { FOR_MANAGING_AGREEMENTS } from "@/src/agreementsService/tokens";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Agreement])],
+  imports: [TypeOrmModule.forFeature([Agreement, DateRangeAgreement])],
   controllers: [AgreementsController],
   providers: [
     AgreementsRepoService,
