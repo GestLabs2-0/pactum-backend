@@ -56,12 +56,6 @@ export class Offer extends BaseEntity {
   @Column({ type: "bigint", default: "0", name: "jury_fee" })
   juryFee!: string;
 
-  @Column({ type: "varchar", length: 64, name: "content_ref" })
-  contentRef!: string;
-
-  @Column({ type: "varchar", length: 64, name: "state_hash" })
-  stateHash!: string;
-
   @Column({ type: "jsonb" })
   metadata!: OfferMetadata;
 
