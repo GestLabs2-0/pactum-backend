@@ -6,9 +6,10 @@ import { OffersController } from "@/src/offersService/adapters/drivers/offers.co
 import { compose } from "@/src/offersService/app/compositionRoot";
 import { Offer } from "@/src/offersService/entities/offer.entity";
 import { FOR_MANAGING_OFFERS } from "@/src/offersService/tokens";
+import { ProviderReview } from "@/src/reviewsService/entities/providerReview.entity";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Offer])],
+  imports: [TypeOrmModule.forFeature([Offer, ProviderReview])],
   controllers: [OffersController],
   providers: [
     OffersRepoService,
