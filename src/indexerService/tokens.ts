@@ -1,0 +1,2 @@
+export const FOR_INDEXING_EVENTS = Symbol("FOR_INDEXING_EVENTS");
+export const INDEXER_WORKER = Symbol("INDEXER_WORKER");

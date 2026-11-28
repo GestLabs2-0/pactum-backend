@@ -11,6 +11,7 @@ import { HttpExceptionFilter } from "@/shared/filters/httpExceptionFilter";
 import { SolanaModule } from "@/shared/solana/solana.module";
 import { AgreementsModule } from "@/src/agreementsService/agreements.module";
 import { HealthModule } from "@/src/health/health.module";
+import { IndexerModule } from "@/src/indexerService/indexer.module";
 import { MarketplacesModule } from "@/src/marketplacesService/marketplaces.module";
 import { OffersModule } from "@/src/offersService/offers.module";
 import { ReviewsModule } from "@/src/reviewsService/reviews.module";
@@ -33,6 +34,7 @@ import { UsersModule } from "@/src/usersService/users.module";
     OffersModule,
     AgreementsModule,
     ReviewsModule,
+    IndexerModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: ZodValidationPipe },
