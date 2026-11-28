@@ -1,24 +1,37 @@
-import type { INestApplication } from "@nestjs/common";
+import {
+  FastifyAdapter,
+  type NestFastifyApplication,
+} from "@nestjs/platform-fastify";
 import { Test, type TestingModule } from "@nestjs/testing";
 import * as request from "supertest";
-import { AppModule } from "./../src/app.module";
 
-describe("AppController (e2e)", () => {
-  let app: INestApplication;
+import { HealthModule } from "@/src/health/health.module";
+
+describe("HealthController (e2e)", () => {
+  let app: NestFastifyApplication;
 
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
+      imports: [HealthModule],
     }).compile();
 
-    app = moduleFixture.createNestApplication();
+    app = moduleFixture.createNestApplication<NestFastifyApplication>(
+      new FastifyAdapter(),
+    );
     await app.init();
+    await app.getHttpAdapter().getInstance().ready();
   });
 
-  it("/ (GET)", () => {
-    return request(app.getHttpServer())
-      .get("/")
-      .expect(200)
-      .expect("Hello World!");
+  afterEach(async () => {
+    await app.close();
+  });
+
+  it("/health (GET)", async () => {
+    const response = await request(app.getHttpServer())
+      .get("/health")
+      .expect(200);
+
+    expect(response.body.status).toBe("ok");
+    expect(response.body.data).toBeDefined();
   });
 });

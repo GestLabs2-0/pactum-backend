@@ -9,6 +9,7 @@ import { CacheModule } from "@/shared/cache/cache.module";
 import { buildTypeOrmOptionsFromConfig } from "@/shared/database/databaseOptions";
 import { HttpExceptionFilter } from "@/shared/filters/httpExceptionFilter";
 import { SolanaModule } from "@/shared/solana/solana.module";
+import { HealthModule } from "@/src/health/health.module";
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { SolanaModule } from "@/shared/solana/solana.module";
     AuthModule,
     CacheModule,
     SolanaModule,
+    HealthModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: ZodValidationPipe },
