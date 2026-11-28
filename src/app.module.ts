@@ -9,6 +9,7 @@ import { CacheModule } from "@/shared/cache/cache.module";
 import { buildTypeOrmOptionsFromConfig } from "@/shared/database/databaseOptions";
 import { HttpExceptionFilter } from "@/shared/filters/httpExceptionFilter";
 import { SolanaModule } from "@/shared/solana/solana.module";
+import { AgreementsModule } from "@/src/agreementsService/agreements.module";
 import { HealthModule } from "@/src/health/health.module";
 import { MarketplacesModule } from "@/src/marketplacesService/marketplaces.module";
 import { OffersModule } from "@/src/offersService/offers.module";
@@ -29,6 +30,7 @@ import { UsersModule } from "@/src/usersService/users.module";
     UsersModule,
     MarketplacesModule,
     OffersModule,
+    AgreementsModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: ZodValidationPipe },
