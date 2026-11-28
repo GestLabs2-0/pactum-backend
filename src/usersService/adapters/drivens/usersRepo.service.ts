@@ -15,4 +15,18 @@ export class UsersRepoService implements ForUsersRepo {
   findByPrivyDid(privyDid: string): Promise<User | null> {
     return this.repo.findOne({ where: { privyDid } });
   }
+
+  async issueAttestation(
+    privyDid: string,
+    attestation: string,
+  ): Promise<User | null> {
+    const user = await this.findByPrivyDid(privyDid);
+    if (!user) {
+      return null;
+    }
+
+    user.isVerified = true;
+    user.attestation = attestation;
+    return this.repo.save(user);
+  }
 }
