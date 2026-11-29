@@ -4,6 +4,7 @@ import type {
   OfferMetadata,
   OfferStatus,
 } from "@/src/offersService/entities/offer.entity";
+import type { ActiveOfferSummary } from "@/src/offersService/ports/drivens/ForOffersRepo";
 
 export interface OfferDraftResult {
   draftId: string;
@@ -17,4 +18,9 @@ export interface ForManagingOffers {
     privyDid: string,
     input: CreateOfferDraftInput,
   ): Promise<OfferDraftResult>;
+  listActiveByMarketplace(
+    marketplacePda: string,
+    limit: number,
+    offset: number,
+  ): Promise<[ActiveOfferSummary[], number]>;
 }

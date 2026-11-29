@@ -6,9 +6,11 @@ import { Marketplace } from "@/src/marketplacesService/entities/marketplace.enti
 import { MarketplaceProvider } from "@/src/marketplacesService/entities/marketplaceProvider.entity";
 import { Offer } from "@/src/offersService/entities/offer.entity";
 import type {
+  ActiveOfferSummary,
   CreateOfferDraftOutcome,
   CreateOfferDraftRecord,
   ForOffersRepo,
+  ListActiveOffersOutcome,
 } from "@/src/offersService/ports/drivens/ForOffersRepo";
 import { User } from "@/src/usersService/entities/user.entity";
 
@@ -68,5 +70,56 @@ export class OffersRepoService implements ForOffersRepo {
 
     const offer = await this.repo.save(entity);
     return { status: "ok", offer };
+  }
+
+  async findActiveByMarketplacePda(
+    marketplacePda: string,
+    limit: number,
+    offset: number,
+  ): Promise<ListActiveOffersOutcome> {
+    const marketplace = await this.marketplaceRepo.findOne({
+      where: { pda: marketplacePda },
+    });
+    if (!marketplace) {
+      return { marketplaceExists: false, items: [], total: 0 };
+    }
+
+    const [offers, total] = await this.repo.findAndCount({
+      where: { marketplaceId: marketplace.id, status: "Active" },
+      relations: { marketplaceProvider: true },
+      take: limit,
+      skip: offset,
+      order: { createdAt: "DESC" },
+    });
+
+    const items: ActiveOfferSummary[] = offers.map((offer) => {
+      const provider = offer.marketplaceProvider;
+      const ratingAvg =
+        provider && provider.totalReviews > 0
+          ? Number((provider.totalScore / provider.totalReviews).toFixed(2))
+          : 0;
+
+      return {
+        id: offer.id,
+        pda: offer.pda,
+        offerId: offer.offerId,
+        pricingType: offer.pricingType,
+        basePrice: offer.basePrice,
+        providerBond: offer.providerBond,
+        requiredClientBond: offer.requiredClientBond,
+        approvalWindowSecs: offer.approvalWindowSecs,
+        juryFee: offer.juryFee,
+        metadata: offer.metadata,
+        status: offer.status,
+        provider: {
+          id: provider?.id ?? offer.marketplaceProviderId ?? "",
+          authority: provider?.authority ?? "",
+          completedAgreements: provider?.completedAgreements ?? 0,
+          ratingAvg,
+        },
+      };
+    });
+
+    return { marketplaceExists: true, items, total };
   }
 }

@@ -1,9 +1,11 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   Inject,
   Post,
+  Query,
   UnauthorizedException,
   UseGuards,
 } from "@nestjs/common";
@@ -13,8 +15,14 @@ import {
   type AuthenticatedUser,
   JwtAuthGuard,
 } from "@/shared/auth/jwtAuth.guard";
-import { buildResponse } from "@/shared/utils/buildResponse";
-import type { CreateOfferDraftDto } from "@/src/offersService/app/schemas/offer.schemas";
+import {
+  buildPaginatedResponse,
+  buildResponse,
+} from "@/shared/utils/buildResponse";
+import type {
+  CreateOfferDraftDto,
+  ListOffersQueryDto,
+} from "@/src/offersService/app/schemas/offer.schemas";
 import type { ForManagingOffers } from "@/src/offersService/ports/drivers/ForManagingOffers";
 import { FOR_MANAGING_OFFERS } from "@/src/offersService/tokens";
 
@@ -38,5 +46,28 @@ export class OffersController {
 
     const result = await this.offers.createDraft(authUser.privyDid, body);
     return buildResponse(result, "Offer draft created successfully", true);
+  }
+
+  @Get()
+  async list(@Query() query: ListOffersQueryDto) {
+    const limit = query.limit ?? 10;
+    const offset = query.offset ?? 0;
+
+    const [items, total] = await this.offers.listActiveByMarketplace(
+      query.marketplacePda,
+      limit,
+      offset,
+    );
+
+    return buildPaginatedResponse(
+      items,
+      "Offers retrieved successfully",
+      true,
+      {
+        skip: offset,
+        limit,
+        total,
+      },
+    );
   }
 }

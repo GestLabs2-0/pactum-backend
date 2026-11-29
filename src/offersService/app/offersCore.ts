@@ -1,7 +1,10 @@
 import { NotFoundException } from "@nestjs/common";
 
 import type { CreateOfferDraftInput } from "@/src/offersService/app/schemas/offer.schemas";
-import type { ForOffersRepo } from "@/src/offersService/ports/drivens/ForOffersRepo";
+import type {
+  ActiveOfferSummary,
+  ForOffersRepo,
+} from "@/src/offersService/ports/drivens/ForOffersRepo";
 import type {
   ForManagingOffers,
   OfferDraftResult,
@@ -43,5 +46,21 @@ export class OffersCore implements ForManagingOffers {
       metadata: outcome.offer.metadata,
       status: outcome.offer.status,
     };
+  }
+
+  async listActiveByMarketplace(
+    marketplacePda: string,
+    limit: number,
+    offset: number,
+  ): Promise<[ActiveOfferSummary[], number]> {
+    const result = await this.repo.findActiveByMarketplacePda(
+      marketplacePda,
+      limit,
+      offset,
+    );
+    if (!result.marketplaceExists) {
+      throw new NotFoundException("Marketplace not found");
+    }
+    return [result.items, result.total];
   }
 }

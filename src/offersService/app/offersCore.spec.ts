@@ -4,10 +4,11 @@ import { OffersCore } from "@/src/offersService/app/offersCore";
 import type { Offer } from "@/src/offersService/entities/offer.entity";
 import type { ForOffersRepo } from "@/src/offersService/ports/drivens/ForOffersRepo";
 
-describe("OffersCore - createDraft", () => {
+describe("OffersCore", () => {
   const makeRepo = (): jest.Mocked<ForOffersRepo> => ({
     findByPda: jest.fn(),
     createDraft: jest.fn(),
+    findActiveByMarketplacePda: jest.fn(),
   });
 
   const validInput = {
@@ -52,5 +53,36 @@ describe("OffersCore - createDraft", () => {
     await expect(core.createDraft("did:privy:abc", validInput)).rejects.toThrow(
       NotFoundException,
     );
+  });
+
+  it("returns active offers when marketplace exists", async () => {
+    const repo = makeRepo();
+    repo.findActiveByMarketplacePda.mockResolvedValue({
+      marketplaceExists: true,
+      items: [],
+      total: 0,
+    });
+
+    const core = new OffersCore(repo);
+    const result = await core.listActiveByMarketplace(
+      "11111111111111111111111111111111",
+      10,
+      0,
+    );
+    expect(result).toEqual([[], 0]);
+  });
+
+  it("throws NotFoundException when marketplace does not exist", async () => {
+    const repo = makeRepo();
+    repo.findActiveByMarketplacePda.mockResolvedValue({
+      marketplaceExists: false,
+      items: [],
+      total: 0,
+    });
+
+    const core = new OffersCore(repo);
+    await expect(
+      core.listActiveByMarketplace("11111111111111111111111111111111", 10, 0),
+    ).rejects.toThrow(NotFoundException);
   });
 });

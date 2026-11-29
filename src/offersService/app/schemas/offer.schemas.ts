@@ -1,3 +1,4 @@
+import { address } from "@solana/kit";
 import { createZodDto } from "nestjs-zod";
 import { z } from "zod";
 
@@ -19,5 +20,24 @@ export const CreateOfferDraftSchema = z.object({
   metadata: OfferMetadataSchema,
 });
 
+export const ListOffersQuerySchema = z.object({
+  marketplacePda: z.string().refine(
+    (val) => {
+      try {
+        address(val);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    { message: "Invalid marketplace PDA" },
+  ),
+  limit: z.coerce.number().int().min(1).max(100).default(10),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+
 export class CreateOfferDraftDto extends createZodDto(CreateOfferDraftSchema) {}
 export type CreateOfferDraftInput = z.infer<typeof CreateOfferDraftSchema>;
+
+export class ListOffersQueryDto extends createZodDto(ListOffersQuerySchema) {}
+export type ListOffersQuery = z.infer<typeof ListOffersQuerySchema>;
