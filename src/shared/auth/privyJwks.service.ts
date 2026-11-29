@@ -1,62 +1,30 @@
 import {
-  createPublicKey,
-  type KeyObject,
-  type JsonWebKey as NodeJsonWebKey,
-} from "node:crypto";
-import {
   Inject,
   Injectable,
   Optional,
   UnauthorizedException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import * as jwt from "jsonwebtoken";
+import { PrivyClient, verifyAccessToken } from "@privy-io/node";
 
 export interface AuthenticatedUser {
   privyDid: string;
   walletAddress?: string;
 }
 
-interface PrivyLinkedAccount {
-  type?: string;
-  chain_type?: string;
-  address?: string;
-}
-
-interface PrivyJwtPayload extends jwt.JwtPayload {
-  sub?: string;
-  wallet_address?: string;
-  linked_accounts?: PrivyLinkedAccount[];
-}
-
-interface JwkWithKid extends NodeJsonWebKey {
-  kid?: string;
-}
-
-export const SIGNING_KEY_RESOLVER = Symbol("SIGNING_KEY_RESOLVER");
-
-export type SigningKeyResolver = (
-  kid?: string,
-) => Promise<string | Buffer | KeyObject>;
-
-const JWKS_CACHE_TTL_MS = 600_000;
+export const PRIVY_VERIFICATION_KEY = Symbol("PRIVY_VERIFICATION_KEY");
 
 @Injectable()
 export class PrivyJwksService {
-  private readonly keyCache = new Map<
-    string,
-    { key: KeyObject; expiresAt: number }
-  >();
-  private readonly customKeyResolver?: SigningKeyResolver;
+  private client: PrivyClient | null = null;
+  private cachedAppId: string | null = null;
 
   constructor(
     @Inject(ConfigService) private readonly configService: ConfigService,
     @Optional()
-    @Inject(SIGNING_KEY_RESOLVER)
-    customKeyResolver?: SigningKeyResolver,
-  ) {
-    this.customKeyResolver = customKeyResolver;
-  }
+    @Inject(PRIVY_VERIFICATION_KEY)
+    private readonly verificationKey?: string,
+  ) {}
 
   private getAppId(): string {
     const appId = this.configService.get<string>("PRIVY_APP_ID");
@@ -66,70 +34,71 @@ export class PrivyJwksService {
     return appId;
   }
 
-  private async resolveSigningKey(
-    appId: string,
-    kid?: string,
-  ): Promise<string | Buffer | KeyObject> {
-    if (this.customKeyResolver) {
-      return this.customKeyResolver(kid);
+  private getClient(appId: string): PrivyClient {
+    if (this.client && this.cachedAppId === appId) {
+      return this.client;
     }
-
-    const cacheKey = `${appId}:${kid ?? "default"}`;
-    const cached = this.keyCache.get(cacheKey);
-    if (cached && Date.now() < cached.expiresAt) {
-      return cached.key;
-    }
-
-    const jwksUri = `https://auth.privy.io/api/v1/apps/${appId}/jwks.json`;
-    const response = await fetch(jwksUri);
-    if (!response.ok) {
-      throw new UnauthorizedException("Unable to fetch JWKS");
-    }
-
-    const body = (await response.json()) as { keys?: JwkWithKid[] };
-    const keys = body.keys ?? [];
-    const matched = kid ? keys.find((k) => k.kid === kid) : keys[0];
-    if (!matched) {
-      throw new UnauthorizedException("Signing key not found");
-    }
-
-    const keyObject = createPublicKey({
-      key: matched,
-      format: "jwk",
+    const appSecret = this.configService.get<string>("PRIVY_APP_SECRET") ?? "";
+    this.client = new PrivyClient({
+      appId,
+      appSecret,
     });
-    this.keyCache.set(cacheKey, {
-      key: keyObject,
-      expiresAt: Date.now() + JWKS_CACHE_TTL_MS,
-    });
-    return keyObject;
+    this.cachedAppId = appId;
+    return this.client;
+  }
+
+  private async resolveSolanaWallet(
+    client: PrivyClient,
+    userId: string,
+  ): Promise<string | undefined> {
+    const appSecret = this.configService.get<string>("PRIVY_APP_SECRET");
+    if (!appSecret) {
+      return undefined;
+    }
+
+    try {
+      const user = await client.users()._get(userId);
+      const solanaAccount = user.linked_accounts.find(
+        (account) =>
+          "chain_type" in account &&
+          account.chain_type === "solana" &&
+          "address" in account &&
+          typeof account.address === "string",
+      );
+      return solanaAccount && "address" in solanaAccount
+        ? String(solanaAccount.address)
+        : undefined;
+    } catch {
+      return undefined;
+    }
   }
 
   async verifyToken(token: string): Promise<AuthenticatedUser> {
     const appId = this.getAppId();
-    const decoded = jwt.decode(token, { complete: true });
-    if (!decoded || typeof decoded === "string") {
-      throw new UnauthorizedException("Invalid authentication token");
-    }
 
     try {
-      const publicKey = await this.resolveSigningKey(appId, decoded.header.kid);
-      const payload = jwt.verify(token, publicKey, {
-        issuer: "privy.io",
-        audience: appId,
-        algorithms: ["ES256", "RS256"],
-      }) as PrivyJwtPayload;
+      const verified = this.verificationKey
+        ? await verifyAccessToken({
+            access_token: token,
+            app_id: appId,
+            verification_key: this.verificationKey,
+          })
+        : await this.getClient(appId).utils().auth().verifyAccessToken(token);
 
-      if (!payload.sub) {
+      if (!verified.user_id) {
         throw new UnauthorizedException("Token missing subject");
       }
 
-      const solanaLinked = payload.linked_accounts?.find(
-        (acc) => acc.chain_type === "solana" && typeof acc.address === "string",
-      );
+      const walletAddress = this.verificationKey
+        ? undefined
+        : await this.resolveSolanaWallet(
+            this.getClient(appId),
+            verified.user_id,
+          );
 
       return {
-        privyDid: payload.sub,
-        walletAddress: payload.wallet_address ?? solanaLinked?.address,
+        privyDid: verified.user_id,
+        ...(walletAddress ? { walletAddress } : {}),
       };
     } catch (error) {
       if (error instanceof UnauthorizedException) {

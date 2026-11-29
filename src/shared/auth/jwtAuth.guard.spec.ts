@@ -7,8 +7,8 @@ import { JwtAuthGuard } from "@/shared/auth/jwtAuth.guard";
 import { PrivyJwksService } from "@/shared/auth/privyJwks.service";
 
 describe("PrivyJwksService & JwtAuthGuard", () => {
-  const { publicKey, privateKey } = generateKeyPairSync("rsa", {
-    modulusLength: 2048,
+  const { publicKey, privateKey } = generateKeyPairSync("ec", {
+    namedCurve: "P-256",
   });
 
   const appId = "privy-test-app-id";
@@ -16,9 +16,11 @@ describe("PrivyJwksService & JwtAuthGuard", () => {
     get: (key: string) => (key === "PRIVY_APP_ID" ? appId : undefined),
   } as unknown as ConfigService;
 
-  const service = new PrivyJwksService(configService, async () =>
-    publicKey.export({ type: "spki", format: "pem" }).toString(),
-  );
+  const verificationKey = publicKey
+    .export({ type: "spki", format: "pem" })
+    .toString();
+
+  const service = new PrivyJwksService(configService, verificationKey);
   const guard = new JwtAuthGuard(service);
 
   const createContext = (authorization?: string) => {
@@ -42,11 +44,11 @@ describe("PrivyJwksService & JwtAuthGuard", () => {
     const token = jwt.sign(
       {
         sub: "did:privy:user123",
-        wallet_address: "11111111111111111111111111111111",
+        sid: "session-123",
       },
       privateKey,
       {
-        algorithm: "RS256",
+        algorithm: "ES256",
         issuer: "privy.io",
         audience: appId,
         keyid: "test-kid",
@@ -60,7 +62,6 @@ describe("PrivyJwksService & JwtAuthGuard", () => {
     expect(allowed).toBe(true);
     expect(request.user).toEqual({
       privyDid: "did:privy:user123",
-      walletAddress: "11111111111111111111111111111111",
     });
   });
 
@@ -73,12 +74,16 @@ describe("PrivyJwksService & JwtAuthGuard", () => {
   });
 
   it("rejects token with invalid audience", async () => {
-    const token = jwt.sign({ sub: "did:privy:user123" }, privateKey, {
-      algorithm: "RS256",
-      issuer: "privy.io",
-      audience: "wrong-app-id",
-      expiresIn: "5m",
-    });
+    const token = jwt.sign(
+      { sub: "did:privy:user123", sid: "session-123" },
+      privateKey,
+      {
+        algorithm: "ES256",
+        issuer: "privy.io",
+        audience: "wrong-app-id",
+        expiresIn: "5m",
+      },
+    );
 
     const { context } = createContext(`Bearer ${token}`);
 
