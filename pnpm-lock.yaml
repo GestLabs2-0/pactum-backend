@@ -9,20 +9,20 @@ importers:
   .:
     dependencies:
       '@GestLabs2-0/pactum-config':
-        specifier: ^1.0.0
-        version: 1.0.0(@solana/kit@6.10.0(typescript@5.9.3))(typescript@5.9.3)
+        specifier: ^1.0.2
+        version: 1.0.2(@solana/kit@6.10.0(typescript@5.9.3))(typescript@5.9.3)
       '@GestLabs2-0/pactum-core':
-        specifier: ^1.0.0
-        version: 1.0.0(@solana/kit@6.10.0(typescript@5.9.3))(typescript@5.9.3)
+        specifier: ^1.0.2
+        version: 1.0.2(@solana/kit@6.10.0(typescript@5.9.3))(typescript@5.9.3)
       '@GestLabs2-0/pactum-disputes':
-        specifier: ^1.0.0
-        version: 1.0.0(@solana/kit@6.10.0(typescript@5.9.3))(typescript@5.9.3)
+        specifier: ^1.0.2
+        version: 1.0.2(@solana/kit@6.10.0(typescript@5.9.3))(typescript@5.9.3)
       '@GestLabs2-0/pactum-escrow':
-        specifier: ^1.0.0
-        version: 1.0.0(@solana/kit@6.10.0(typescript@5.9.3))(typescript@5.9.3)
+        specifier: ^1.0.2
+        version: 1.0.2(@solana/kit@6.10.0(typescript@5.9.3))(typescript@5.9.3)
       '@GestLabs2-0/pactum-treasury':
-        specifier: ^1.0.0
-        version: 1.0.0(@solana/kit@6.10.0(typescript@5.9.3))(typescript@5.9.3)
+        specifier: ^1.0.2
+        version: 1.0.2(@solana/kit@6.10.0(typescript@5.9.3))(typescript@5.9.3)
       '@nestjs/common':
         specifier: ^10.4.6
         version: 10.4.22(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -126,28 +126,28 @@ importers:
 
 packages:
 
-  '@GestLabs2-0/pactum-config@1.0.0':
-    resolution: {integrity: sha512-isvyrevsLrwQ5jUQo7PhXz1mcoJr/QEl7NfV97L0LPR03oK1oIPIihrrPXVZr4GI5c/ZkEecO+inYGo3jt1Myg==, tarball: https://npm.pkg.github.com/download/@GestLabs2-0/pactum-config/1.0.0/b3dd9bc9046942cecf9f4567ad43831b80c88f89}
+  '@GestLabs2-0/pactum-config@1.0.2':
+    resolution: {integrity: sha512-2bJos8aGBieBHOyA1wNqrJLGhsAlgBCy9R2D6M14m69wcwv2bhOvXOLx5YOq1kOSttOtgnI+yDFjiie7IiGInQ==, tarball: https://npm.pkg.github.com/download/@GestLabs2-0/pactum-config/1.0.2/9d0c0fb636db35a8d0baea3af282dd633c14712d}
     peerDependencies:
       '@solana/kit': ^8.5.0
 
-  '@GestLabs2-0/pactum-core@1.0.0':
-    resolution: {integrity: sha512-mSbc/PZPQZWNg972yhSc16PvFUpr6kjPxHIFIkLKUERVQzlCAbM1eeUY7wetxllcj1WglMfQjMExAfU4hUj3bg==, tarball: https://npm.pkg.github.com/download/@GestLabs2-0/pactum-core/1.0.0/4c1287239ee940c99db4188f8e51b10c4c47d93e}
+  '@GestLabs2-0/pactum-core@1.0.2':
+    resolution: {integrity: sha512-55wMNrwpFkdMySyMdIxLI9Za5XqIJb5k4VOfrUgBjY9gtNL/b3+YpxET63ThFwcWjUQZMpyl+l6uUUiQlFmi2g==, tarball: https://npm.pkg.github.com/download/@GestLabs2-0/pactum-core/1.0.2/be80a2ab584853ee5f10010d041ecbda64b2d518}
     peerDependencies:
       '@solana/kit': ^8.5.0
 
-  '@GestLabs2-0/pactum-disputes@1.0.0':
-    resolution: {integrity: sha512-JTVvz0QJUVaH7TDLG9tQSOp3Qm+xEIOepFt5E44VUGauBNgEi1AYQpEdHVDEL7dmf/Zbtmpsv9ZPjvxAlzO4Tg==, tarball: https://npm.pkg.github.com/download/@GestLabs2-0/pactum-disputes/1.0.0/4482f3fcc8dd68aad843ff5072ebf784929817c8}
+  '@GestLabs2-0/pactum-disputes@1.0.2':
+    resolution: {integrity: sha512-6qKFwsfgpT05GGX0gU39VxZHJxyIDx2Db7QTiTyh9mgArHZVJe5OqcLpEFIAxihaokl2JyQvWp1XEiwqctF5bQ==, tarball: https://npm.pkg.github.com/download/@GestLabs2-0/pactum-disputes/1.0.2/8d3d89f519fc9303fd2f529a07869e86a5017e6b}
     peerDependencies:
       '@solana/kit': ^8.5.0
 
-  '@GestLabs2-0/pactum-escrow@1.0.0':
-    resolution: {integrity: sha512-7JrXyz/L4lrWuTis9u8enyy4G9Y5Y0Y1IvW7glcrTcvOFC7GJPxpcEdGxnT8cF5/3oaOmsG59G+BiMnHJa5y9w==, tarball: https://npm.pkg.github.com/download/@GestLabs2-0/pactum-escrow/1.0.0/8eac23389815c168b7730cd2594856e1e61ebd43}
+  '@GestLabs2-0/pactum-escrow@1.0.2':
+    resolution: {integrity: sha512-t/lUrO6hcCxiC7BJgLyAMNviwt1O9ZanIYCby8mUMQbd5ucJZgZzfx4pSYhvAYcFBKzTTPYu7cO6Wy9mqSsxlg==, tarball: https://npm.pkg.github.com/download/@GestLabs2-0/pactum-escrow/1.0.2/a3adfec1472e06e418bd962bd704af8148756ad6}
     peerDependencies:
       '@solana/kit': ^8.5.0
 
-  '@GestLabs2-0/pactum-treasury@1.0.0':
-    resolution: {integrity: sha512-er6YNge6FPhkmYBrP0v9W4RbyMOVEAOZoTrDnV5mn7Kj4MnzgRGj1m00IhIM0QBJOKEg6/4UFbXRK/Prr2iZxg==, tarball: https://npm.pkg.github.com/download/@GestLabs2-0/pactum-treasury/1.0.0/d813d33c5656a3d9e4c5be0754a0aaf82a9ecb55}
+  '@GestLabs2-0/pactum-treasury@1.0.2':
+    resolution: {integrity: sha512-BempG1oDBWQjXqZIXJ5kJDf/uIr214uFrQitzInUXm5MguRAUE51CdNWMwtiSyLyWOyoPyq2WZhjLSDu4ET3lw==, tarball: https://npm.pkg.github.com/download/@GestLabs2-0/pactum-treasury/1.0.2/fc87de429bd40fbb6d868b8d682fdcb5a26610dc}
     peerDependencies:
       '@solana/kit': ^8.5.0
 
@@ -4283,7 +4283,7 @@ packages:
 
 snapshots:
 
-  '@GestLabs2-0/pactum-config@1.0.0(@solana/kit@6.10.0(typescript@5.9.3))(typescript@5.9.3)':
+  '@GestLabs2-0/pactum-config@1.0.2(@solana/kit@6.10.0(typescript@5.9.3))(typescript@5.9.3)':
     dependencies:
       '@solana/kit': 6.10.0(typescript@5.9.3)
       '@solana/program-client-core': 8.6.0(typescript@5.9.3)
@@ -4291,7 +4291,7 @@ snapshots:
       - fastestsmallesttextencoderdecoder
       - typescript
 
-  '@GestLabs2-0/pactum-core@1.0.0(@solana/kit@6.10.0(typescript@5.9.3))(typescript@5.9.3)':
+  '@GestLabs2-0/pactum-core@1.0.2(@solana/kit@6.10.0(typescript@5.9.3))(typescript@5.9.3)':
     dependencies:
       '@solana/kit': 6.10.0(typescript@5.9.3)
       '@solana/program-client-core': 8.6.0(typescript@5.9.3)
@@ -4299,7 +4299,7 @@ snapshots:
       - fastestsmallesttextencoderdecoder
       - typescript
 
-  '@GestLabs2-0/pactum-disputes@1.0.0(@solana/kit@6.10.0(typescript@5.9.3))(typescript@5.9.3)':
+  '@GestLabs2-0/pactum-disputes@1.0.2(@solana/kit@6.10.0(typescript@5.9.3))(typescript@5.9.3)':
     dependencies:
       '@solana/kit': 6.10.0(typescript@5.9.3)
       '@solana/program-client-core': 8.6.0(typescript@5.9.3)
@@ -4307,7 +4307,7 @@ snapshots:
       - fastestsmallesttextencoderdecoder
       - typescript
 
-  '@GestLabs2-0/pactum-escrow@1.0.0(@solana/kit@6.10.0(typescript@5.9.3))(typescript@5.9.3)':
+  '@GestLabs2-0/pactum-escrow@1.0.2(@solana/kit@6.10.0(typescript@5.9.3))(typescript@5.9.3)':
     dependencies:
       '@solana/kit': 6.10.0(typescript@5.9.3)
       '@solana/program-client-core': 8.6.0(typescript@5.9.3)
@@ -4315,7 +4315,7 @@ snapshots:
       - fastestsmallesttextencoderdecoder
       - typescript
 
-  '@GestLabs2-0/pactum-treasury@1.0.0(@solana/kit@6.10.0(typescript@5.9.3))(typescript@5.9.3)':
+  '@GestLabs2-0/pactum-treasury@1.0.2(@solana/kit@6.10.0(typescript@5.9.3))(typescript@5.9.3)':
     dependencies:
       '@solana/kit': 6.10.0(typescript@5.9.3)
       '@solana/program-client-core': 8.6.0(typescript@5.9.3)
