@@ -8,11 +8,18 @@ import { OffersController } from "@/src/offersService/adapters/drivers/offers.co
 import { compose } from "@/src/offersService/app/compositionRoot";
 import { Offer } from "@/src/offersService/entities/offer.entity";
 import { FOR_MANAGING_OFFERS } from "@/src/offersService/tokens";
+import { ProviderReview } from "@/src/reviewsService/entities/providerReview.entity";
 import { User } from "@/src/usersService/entities/user.entity";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Offer, Marketplace, MarketplaceProvider, User]),
+    TypeOrmModule.forFeature([
+      Offer,
+      Marketplace,
+      MarketplaceProvider,
+      User,
+      ProviderReview,
+    ]),
   ],
   controllers: [OffersController],
   providers: [

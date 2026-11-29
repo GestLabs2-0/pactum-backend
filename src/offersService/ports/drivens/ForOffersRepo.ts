@@ -2,6 +2,7 @@ import type {
   Offer,
   OfferMetadata,
 } from "@/src/offersService/entities/offer.entity";
+import type { ProviderReview } from "@/src/reviewsService/entities/providerReview.entity";
 
 export interface CreateOfferDraftRecord {
   privyDid: string;
@@ -48,6 +49,11 @@ export interface ListActiveOffersOutcome {
   total: number;
 }
 
+export interface OfferDetail {
+  offer: Offer;
+  recentReviews: ProviderReview[];
+}
+
 export interface ForOffersRepo {
   findByPda(pda: string): Promise<Offer | null>;
   createDraft(data: CreateOfferDraftRecord): Promise<CreateOfferDraftOutcome>;
@@ -56,4 +62,5 @@ export interface ForOffersRepo {
     limit: number,
     offset: number,
   ): Promise<ListActiveOffersOutcome>;
+  findDetailByPda(pda: string): Promise<OfferDetail | null>;
 }

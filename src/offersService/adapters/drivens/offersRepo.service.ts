@@ -11,7 +11,9 @@ import type {
   CreateOfferDraftRecord,
   ForOffersRepo,
   ListActiveOffersOutcome,
+  OfferDetail,
 } from "@/src/offersService/ports/drivens/ForOffersRepo";
+import { ProviderReview } from "@/src/reviewsService/entities/providerReview.entity";
 import { User } from "@/src/usersService/entities/user.entity";
 
 @Injectable()
@@ -25,6 +27,8 @@ export class OffersRepoService implements ForOffersRepo {
     private readonly providerRepo: Repository<MarketplaceProvider>,
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
+    @InjectRepository(ProviderReview)
+    private readonly providerReviewRepo: Repository<ProviderReview>,
   ) {}
 
   findByPda(pda: string): Promise<Offer | null> {
@@ -121,5 +125,25 @@ export class OffersRepoService implements ForOffersRepo {
     });
 
     return { marketplaceExists: true, items, total };
+  }
+
+  async findDetailByPda(pda: string): Promise<OfferDetail | null> {
+    const offer = await this.repo.findOne({
+      where: { pda },
+      relations: { marketplaceProvider: true, marketplace: true },
+    });
+    if (!offer) {
+      return null;
+    }
+
+    const recentReviews = offer.marketplaceProviderId
+      ? await this.providerReviewRepo.find({
+          where: { marketplaceProviderId: offer.marketplaceProviderId },
+          order: { createdAt: "DESC" },
+          take: 10,
+        })
+      : [];
+
+    return { offer, recentReviews };
   }
 }

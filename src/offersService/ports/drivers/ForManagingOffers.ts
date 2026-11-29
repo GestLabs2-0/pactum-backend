@@ -4,7 +4,10 @@ import type {
   OfferMetadata,
   OfferStatus,
 } from "@/src/offersService/entities/offer.entity";
-import type { ActiveOfferSummary } from "@/src/offersService/ports/drivens/ForOffersRepo";
+import type {
+  ActiveOfferSummary,
+  OfferDetail,
+} from "@/src/offersService/ports/drivens/ForOffersRepo";
 
 export interface OfferDraftResult {
   draftId: string;
@@ -23,4 +26,5 @@ export interface ForManagingOffers {
     limit: number,
     offset: number,
   ): Promise<[ActiveOfferSummary[], number]>;
+  getDetailByPda(pda: string): Promise<OfferDetail>;
 }

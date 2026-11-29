@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   Inject,
+  Param,
   Post,
   Query,
   UnauthorizedException,
@@ -15,6 +16,7 @@ import {
   type AuthenticatedUser,
   JwtAuthGuard,
 } from "@/shared/auth/jwtAuth.guard";
+import { ParseSolAddrPipe } from "@/shared/pipes/parseSolAddr.pipe";
 import {
   buildPaginatedResponse,
   buildResponse,
@@ -68,6 +70,21 @@ export class OffersController {
         limit,
         total,
       },
+    );
+  }
+
+  @Get(":pda")
+  async getByPda(
+    @Param("pda", new ParseSolAddrPipe("Invalid offer PDA")) pda: string,
+  ) {
+    const { offer, recentReviews } = await this.offers.getDetailByPda(pda);
+    return buildResponse(
+      {
+        ...offer,
+        recentReviews,
+      },
+      "Offer retrieved successfully",
+      true,
     );
   }
 }

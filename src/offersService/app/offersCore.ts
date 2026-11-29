@@ -63,4 +63,12 @@ export class OffersCore implements ForManagingOffers {
     }
     return [result.items, result.total];
   }
+
+  async getDetailByPda(pda: string) {
+    const detail = await this.repo.findDetailByPda(pda);
+    if (!detail) {
+      throw new NotFoundException("Offer not found");
+    }
+    return detail;
+  }
 }
