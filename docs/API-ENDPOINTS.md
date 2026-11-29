@@ -54,7 +54,6 @@
 | **Users** | `POST /users/sync` | Privada | `feat/users-sync` |
 | **Users** | `GET /users/me` | Privada | `feat/users-me` |
 | **Users** | `POST /users/attestation` | Privada | `feat/users-attestation` |
-| **Users** | `POST /users/attestations` | Privada | `feat/sas-attestation` |
 | **Marketplaces** | `GET /marketplaces` | Pública | `feat/marketplaces-list` |
 | **Marketplaces** | `GET /marketplaces/:pda` | Pública | `feat/marketplaces-detail` |
 | **Marketplaces** | `GET /marketplaces/:pda/roles/me` | Privada | `feat/marketplaces-roles-me` |
@@ -149,33 +148,13 @@ Devuelve el perfil del usuario autenticado y sus perfiles por marketplace (`clie
 ---
 
 ### `POST /api/v1.0/users/attestation`
-*(Mock testing)* Emite una attestation de verificación off-chain y marca `isVerified = true`.
-
-- **Auth:** Privada (`Bearer <privy_jwt>`)
-- **Request Body:** Ninguno
-- **Response `200`:**
-  ```json
-  {
-    "data": {
-      "isVerified": true,
-      "attestation": "mock-attestation-550e8400-e29b-41d4-a716-446655440000"
-    },
-    "message": "Attestation issued successfully",
-    "status": true
-  }
-  ```
-- **Errores:** `401`, `404` (`User not found`).
-
----
-
-### `POST /api/v1.0/users/attestations`
-Emite una atestación real en Solana Attestation Service (SAS) para la wallet del usuario autenticado, deriva el `Identity PDA` de `pactum-core`, y actualiza `isVerified = true` y `attestation = attestationPda` en base de datos.
+Emite una atestación real en Solana Attestation Service (SAS) para la wallet del usuario autenticado (con `documentId` aleatorio si no se envía, `kycLevel: 1` y `expiry: 0`), deriva el `Identity PDA` de `pactum-core`, y actualiza `isVerified = true` y `attestation = attestationPda` en base de datos.
 
 - **Auth:** Privada (`Bearer <privy_jwt>`)
 - **Request Body (`IssueSasAttestationDto`, opcional):**
   ```ts
   {
-    documentId?: string; // 1..128 chars (default: "pactum-kyc-<walletAddress>")
+    documentId?: string; // 1..128 chars (default: "pactum-kyc-<uuid>")
     kycLevel?: number;   // 0..255 (default: 1)
     expiry?: number;     // unix timestamp >= 0 (default: 0)
   }
@@ -191,11 +170,11 @@ Emite una atestación real en Solana Attestation Service (SAS) para la wallet de
       "schemaPda": "FcGCaqkRZebfvogMB5w4x7oFYLmTLJQQ1vEomVxkPSLw",
       "attestationPda": "2c21HnjmLWya7FKtPF5YCvyVvzZKUqzjfXDoZ23X9XF2",
       "identityPda": "64Xx4oCeDopTEgMy66tFZP6dczZXXGMNcrqWxWfMTtxU",
-      "documentId": "pactum-kyc-HDAdwQWfT98S4JhyZ6dngceCsvNf9ndnFiuq8AAqhL5X",
+      "documentId": "pactum-kyc-550e8400-e29b-41d4-a716-446655440000",
       "signature": "5sig...",
       "alreadyExists": false
     },
-    "message": "SAS attestation issued successfully",
+    "message": "Attestation issued successfully",
     "status": true
   }
   ```

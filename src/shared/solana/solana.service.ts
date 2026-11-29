@@ -1,5 +1,5 @@
 import { PACTUM_CORE_PROGRAM_ADDRESS } from "@GestLabs2-0/pactum-core";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   Inject,
   Injectable,
@@ -172,7 +172,7 @@ export class SolanaService {
       nonce: nonceAddress as never,
     });
 
-    const documentId = input.documentId ?? `pactum-kyc-${input.walletAddress}`;
+    const documentId = input.documentId ?? `pactum-kyc-${randomUUID()}`;
 
     const existing = await fetchMaybeAttestation(
       this.rpc as never,

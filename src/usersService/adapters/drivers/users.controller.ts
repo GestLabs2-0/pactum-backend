@@ -77,20 +77,6 @@ export class UsersController {
   @UseGuards(JwtAuthGuard)
   async issueAttestation(
     @CurrentUser() authUser: AuthenticatedUser | undefined,
-  ) {
-    if (!authUser) {
-      throw new UnauthorizedException("Authentication required");
-    }
-
-    const result = await this.users.issueMockAttestation(authUser.privyDid);
-    return buildResponse(result, "Attestation issued successfully", true);
-  }
-
-  @Post("attestations")
-  @HttpCode(200)
-  @UseGuards(JwtAuthGuard)
-  async issueSasAttestation(
-    @CurrentUser() authUser: AuthenticatedUser | undefined,
     @Body() body: IssueSasAttestationDto,
   ) {
     if (!authUser) {
@@ -101,6 +87,6 @@ export class UsersController {
       authUser.privyDid,
       body,
     );
-    return buildResponse(result, "SAS attestation issued successfully", true);
+    return buildResponse(result, "Attestation issued successfully", true);
   }
 }
