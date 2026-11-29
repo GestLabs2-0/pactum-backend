@@ -1,4 +1,7 @@
-import type { ForMarketplacesRepo } from "@/src/marketplacesService/ports/drivens/ForMarketplacesRepo";
+import type {
+  ForMarketplacesRepo,
+  MarketplaceListFilter,
+} from "@/src/marketplacesService/ports/drivens/ForMarketplacesRepo";
 import type { ForManagingMarketplaces } from "@/src/marketplacesService/ports/drivers/ForManagingMarketplaces";
 
 export class MarketplacesCore implements ForManagingMarketplaces {
@@ -6,5 +9,9 @@ export class MarketplacesCore implements ForManagingMarketplaces {
 
   listAll() {
     return this.repo.findAll();
+  }
+
+  listPaginated(filter: MarketplaceListFilter) {
+    return this.repo.findPaginated(filter);
   }
 }
