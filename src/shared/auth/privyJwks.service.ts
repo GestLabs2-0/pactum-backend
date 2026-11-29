@@ -3,7 +3,12 @@ import {
   type KeyObject,
   type JsonWebKey as NodeJsonWebKey,
 } from "node:crypto";
-import { Inject, Injectable, UnauthorizedException } from "@nestjs/common";
+import {
+  Inject,
+  Injectable,
+  Optional,
+  UnauthorizedException,
+} from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import * as jwt from "jsonwebtoken";
 
@@ -28,6 +33,8 @@ interface JwkWithKid extends NodeJsonWebKey {
   kid?: string;
 }
 
+export const SIGNING_KEY_RESOLVER = Symbol("SIGNING_KEY_RESOLVER");
+
 export type SigningKeyResolver = (
   kid?: string,
 ) => Promise<string | Buffer | KeyObject>;
@@ -44,6 +51,8 @@ export class PrivyJwksService {
 
   constructor(
     @Inject(ConfigService) private readonly configService: ConfigService,
+    @Optional()
+    @Inject(SIGNING_KEY_RESOLVER)
     customKeyResolver?: SigningKeyResolver,
   ) {
     this.customKeyResolver = customKeyResolver;
