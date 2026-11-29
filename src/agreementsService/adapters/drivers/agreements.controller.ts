@@ -1,8 +1,11 @@
 import {
+  Body,
   Controller,
   Get,
+  HttpCode,
   Inject,
   Param,
+  Post,
   Query,
   UnauthorizedException,
   UseGuards,
@@ -18,7 +21,10 @@ import {
   buildPaginatedResponse,
   buildResponse,
 } from "@/shared/utils/buildResponse";
-import type { ListAgreementsQueryDto } from "@/src/agreementsService/app/schemas/agreement.schemas";
+import type {
+  ListAgreementsQueryDto,
+  SubmitDeliverableDto,
+} from "@/src/agreementsService/app/schemas/agreement.schemas";
 import type { ForManagingAgreements } from "@/src/agreementsService/ports/drivers/ForManagingAgreements";
 import { FOR_MANAGING_AGREEMENTS } from "@/src/agreementsService/tokens";
 
@@ -73,5 +79,25 @@ export class AgreementsController {
 
     const detail = await this.agreements.getDetailByPda(pda, authUser.privyDid);
     return buildResponse(detail, "Agreement retrieved successfully", true);
+  }
+
+  @Post(":pda/deliverable")
+  @HttpCode(200)
+  @UseGuards(JwtAuthGuard)
+  async submitDeliverable(
+    @Param("pda", new ParseSolAddrPipe("Invalid agreement PDA")) pda: string,
+    @CurrentUser() authUser: AuthenticatedUser | undefined,
+    @Body() body: SubmitDeliverableDto,
+  ) {
+    if (!authUser) {
+      throw new UnauthorizedException("Authentication required");
+    }
+
+    const result = await this.agreements.submitDeliverable(
+      pda,
+      authUser.privyDid,
+      body,
+    );
+    return buildResponse(result, "Deliverable registered successfully", true);
   }
 }

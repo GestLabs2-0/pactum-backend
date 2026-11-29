@@ -1,4 +1,7 @@
-import type { Agreement } from "@/src/agreementsService/entities/agreement.entity";
+import type {
+  Agreement,
+  DeliverableNote,
+} from "@/src/agreementsService/entities/agreement.entity";
 import type { DateRangeAgreement } from "@/src/agreementsService/entities/dateRangeAgreement.entity";
 
 export type AgreementDetail =
@@ -31,6 +34,11 @@ export interface ListAgreementsOutcome {
   total: number;
 }
 
+export interface SaveDeliverableOutcome {
+  status: "ok" | "user_not_found" | "agreement_not_found" | "forbidden";
+  agreement?: Agreement;
+}
+
 export interface ForAgreementsRepo {
   findByPda(pda: string): Promise<Agreement | null>;
   findByUserRole(
@@ -43,4 +51,10 @@ export interface ForAgreementsRepo {
     pda: string,
     privyDid: string,
   ): Promise<AgreementDetailLookup>;
+  saveDeliverable(
+    pda: string,
+    privyDid: string,
+    deliverableHash: string,
+    deliverableNote: DeliverableNote,
+  ): Promise<SaveDeliverableOutcome>;
 }
