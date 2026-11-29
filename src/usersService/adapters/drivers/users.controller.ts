@@ -68,4 +68,18 @@ export class UsersController {
       true,
     );
   }
+
+  @Post("attestation")
+  @HttpCode(200)
+  @UseGuards(JwtAuthGuard)
+  async issueAttestation(
+    @CurrentUser() authUser: AuthenticatedUser | undefined,
+  ) {
+    if (!authUser) {
+      throw new UnauthorizedException("Authentication required");
+    }
+
+    const result = await this.users.issueMockAttestation(authUser.privyDid);
+    return buildResponse(result, "Attestation issued successfully", true);
+  }
 }

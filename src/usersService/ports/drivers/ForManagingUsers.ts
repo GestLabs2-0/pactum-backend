@@ -8,8 +8,14 @@ export interface SyncUserCommand {
   name?: string;
 }
 
+export interface AttestationResult {
+  isVerified: boolean;
+  attestation: string;
+}
+
 export interface ForManagingUsers {
   getByPrivyDid(privyDid: string): Promise<User | null>;
   syncUser(command: SyncUserCommand): Promise<User>;
   getMe(privyDid: string): Promise<UserProfileWithRoles>;
+  issueMockAttestation(privyDid: string): Promise<AttestationResult>;
 }

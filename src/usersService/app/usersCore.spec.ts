@@ -13,6 +13,7 @@ describe("UsersCore", () => {
     findByPrivyDid: jest.fn(),
     upsertByPrivyDid: jest.fn(),
     findProfileWithRolesByPrivyDid: jest.fn(),
+    issueAttestation: jest.fn(),
   });
 
   it("syncs a user when walletAddress is present", async () => {
@@ -87,7 +88,7 @@ describe("UsersCore", () => {
     expect(result).toEqual(expected);
   });
 
-  it("throws NotFoundException when user does not exist", async () => {
+  it("throws NotFoundException when user does not exist on getMe", async () => {
     const repo = makeRepo();
     repo.findProfileWithRolesByPrivyDid.mockResolvedValue(null);
     const core = new UsersCore(repo);
@@ -95,5 +96,40 @@ describe("UsersCore", () => {
     await expect(core.getMe("did:privy:missing")).rejects.toThrow(
       NotFoundException,
     );
+  });
+
+  it("issues mock attestation for existing user", async () => {
+    const repo = makeRepo();
+    repo.issueAttestation.mockImplementation(
+      async (_did, attestation) =>
+        ({
+          id: "user-uuid-1",
+          privyDid: "did:privy:abc",
+          walletAddress: "11111111111111111111111111111111",
+          email: null,
+          name: null,
+          isVerified: true,
+          attestation,
+          userMainAcc: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        }) as User,
+    );
+
+    const core = new UsersCore(repo);
+    const result = await core.issueMockAttestation("did:privy:abc");
+
+    expect(result.isVerified).toBe(true);
+    expect(result.attestation).toMatch(/^mock-attestation-/);
+  });
+
+  it("throws NotFoundException when user does not exist on attestation", async () => {
+    const repo = makeRepo();
+    repo.issueAttestation.mockResolvedValue(null);
+    const core = new UsersCore(repo);
+
+    await expect(
+      core.issueMockAttestation("did:privy:missing"),
+    ).rejects.toThrow(NotFoundException);
   });
 });

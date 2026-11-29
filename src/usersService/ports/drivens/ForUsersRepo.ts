@@ -21,4 +21,5 @@ export interface ForUsersRepo {
   findProfileWithRolesByPrivyDid(
     privyDid: string,
   ): Promise<UserProfileWithRoles | null>;
+  issueAttestation(privyDid: string, attestation: string): Promise<User | null>;
 }
