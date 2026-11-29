@@ -13,9 +13,32 @@ export interface AttestationResult {
   attestation: string;
 }
 
+export interface IssueSasAttestationCommand {
+  documentId?: string;
+  kycLevel?: number;
+  expiry?: number;
+}
+
+export interface SasAttestationResult {
+  isVerified: boolean;
+  attestation: string;
+  sasProgramId: string;
+  credentialPda: string;
+  schemaPda: string;
+  attestationPda: string;
+  identityPda: string;
+  documentId: string;
+  signature: string | null;
+  alreadyExists: boolean;
+}
+
 export interface ForManagingUsers {
   getByPrivyDid(privyDid: string): Promise<User | null>;
   syncUser(command: SyncUserCommand): Promise<User>;
   getMe(privyDid: string): Promise<UserProfileWithRoles>;
   issueMockAttestation(privyDid: string): Promise<AttestationResult>;
+  issueSasAttestation(
+    privyDid: string,
+    command?: IssueSasAttestationCommand,
+  ): Promise<SasAttestationResult>;
 }

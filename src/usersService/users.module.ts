@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
+import { SolanaService } from "@/shared/solana/solana.service";
 import { MarketplaceClient } from "@/src/marketplacesService/entities/marketplaceClient.entity";
 import { MarketplaceProvider } from "@/src/marketplacesService/entities/marketplaceProvider.entity";
 import { UsersRepoService } from "@/src/usersService/adapters/drivens/usersRepo.service";
@@ -18,8 +19,9 @@ import { FOR_MANAGING_USERS } from "@/src/usersService/tokens";
     UsersRepoService,
     {
       provide: FOR_MANAGING_USERS,
-      inject: [UsersRepoService],
-      useFactory: (repo: UsersRepoService) => compose(repo),
+      inject: [UsersRepoService, SolanaService],
+      useFactory: (repo: UsersRepoService, solana: SolanaService) =>
+        compose(repo, solana),
     },
   ],
   exports: [TypeOrmModule],

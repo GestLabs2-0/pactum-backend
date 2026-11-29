@@ -54,6 +54,7 @@
 | **Users** | `POST /users/sync` | Privada | `feat/users-sync` |
 | **Users** | `GET /users/me` | Privada | `feat/users-me` |
 | **Users** | `POST /users/attestation` | Privada | `feat/users-attestation` |
+| **Users** | `POST /users/attestations` | Privada | `feat/sas-attestation` |
 | **Marketplaces** | `GET /marketplaces` | Pública | `feat/marketplaces-list` |
 | **Marketplaces** | `GET /marketplaces/:pda` | Pública | `feat/marketplaces-detail` |
 | **Marketplaces** | `GET /marketplaces/:pda/roles/me` | Privada | `feat/marketplaces-roles-me` |
@@ -164,6 +165,41 @@ Devuelve el perfil del usuario autenticado y sus perfiles por marketplace (`clie
   }
   ```
 - **Errores:** `401`, `404` (`User not found`).
+
+---
+
+### `POST /api/v1.0/users/attestations`
+Emite una atestación real en Solana Attestation Service (SAS) para la wallet del usuario autenticado, deriva el `Identity PDA` de `pactum-core`, y actualiza `isVerified = true` y `attestation = attestationPda` en base de datos.
+
+- **Auth:** Privada (`Bearer <privy_jwt>`)
+- **Request Body (`IssueSasAttestationDto`, opcional):**
+  ```ts
+  {
+    documentId?: string; // 1..128 chars (default: "pactum-kyc-<walletAddress>")
+    kycLevel?: number;   // 0..255 (default: 1)
+    expiry?: number;     // unix timestamp >= 0 (default: 0)
+  }
+  ```
+- **Response `200`:**
+  ```json
+  {
+    "data": {
+      "isVerified": true,
+      "attestation": "2c21HnjmLWya7FKtPF5YCvyVvzZKUqzjfXDoZ23X9XF2",
+      "sasProgramId": "22zoJMtdu4tQc2PzL74ZUT7FrwgB1Udec8DdW4yw4BdG",
+      "credentialPda": "FJun3PokfoqR3a2UppkPL4SoeYrXk5PgF12fDmn8iM8P",
+      "schemaPda": "FcGCaqkRZebfvogMB5w4x7oFYLmTLJQQ1vEomVxkPSLw",
+      "attestationPda": "2c21HnjmLWya7FKtPF5YCvyVvzZKUqzjfXDoZ23X9XF2",
+      "identityPda": "64Xx4oCeDopTEgMy66tFZP6dczZXXGMNcrqWxWfMTtxU",
+      "documentId": "pactum-kyc-HDAdwQWfT98S4JhyZ6dngceCsvNf9ndnFiuq8AAqhL5X",
+      "signature": "5sig...",
+      "alreadyExists": false
+    },
+    "message": "SAS attestation issued successfully",
+    "status": true
+  }
+  ```
+- **Errores:** `400`, `401`, `404` (`User not found`), `500` (signer no configurado o error RPC).
 
 ---
 

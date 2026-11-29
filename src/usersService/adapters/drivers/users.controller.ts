@@ -15,7 +15,10 @@ import {
   JwtAuthGuard,
 } from "@/shared/auth/jwtAuth.guard";
 import { buildResponse } from "@/shared/utils/buildResponse";
-import type { SyncUserDto } from "@/src/usersService/app/schemas/user.schemas";
+import type {
+  IssueSasAttestationDto,
+  SyncUserDto,
+} from "@/src/usersService/app/schemas/user.schemas";
 import type { ForManagingUsers } from "@/src/usersService/ports/drivers/ForManagingUsers";
 import { FOR_MANAGING_USERS } from "@/src/usersService/tokens";
 
@@ -81,5 +84,23 @@ export class UsersController {
 
     const result = await this.users.issueMockAttestation(authUser.privyDid);
     return buildResponse(result, "Attestation issued successfully", true);
+  }
+
+  @Post("attestations")
+  @HttpCode(200)
+  @UseGuards(JwtAuthGuard)
+  async issueSasAttestation(
+    @CurrentUser() authUser: AuthenticatedUser | undefined,
+    @Body() body: IssueSasAttestationDto,
+  ) {
+    if (!authUser) {
+      throw new UnauthorizedException("Authentication required");
+    }
+
+    const result = await this.users.issueSasAttestation(
+      authUser.privyDid,
+      body,
+    );
+    return buildResponse(result, "SAS attestation issued successfully", true);
   }
 }
