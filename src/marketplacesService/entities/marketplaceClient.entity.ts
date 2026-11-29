@@ -7,12 +7,12 @@ import { User } from "@/src/usersService/entities/user.entity";
 @Entity("marketplace_clients")
 @Index(["marketplaceId", "authority"], { unique: true })
 export class MarketplaceClient extends BaseEntity {
-  @Column({ type: "uuid", name: "user_id" })
-  userId!: string;
+  @Column({ type: "uuid", nullable: true, name: "user_id" })
+  userId!: string | null;
 
-  @ManyToOne(() => User)
+  @ManyToOne(() => User, { nullable: true })
   @JoinColumn({ name: "user_id" })
-  user!: User;
+  user!: User | null;
 
   @Column({ type: "uuid", name: "marketplace_id" })
   marketplaceId!: string;

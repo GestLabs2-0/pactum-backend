@@ -1,4 +1,7 @@
-import type { IndexedEventInput } from "@/src/indexerService/app/schemas/indexer.schemas";
+import type {
+  IndexedEventInput,
+  SyncedAccountInput,
+} from "@/src/indexerService/app/schemas/indexer.schemas";
 import type { ForIndexerRepo } from "@/src/indexerService/ports/drivens/ForIndexerRepo";
 import type { ForIndexingEvents } from "@/src/indexerService/ports/drivers/ForIndexingEvents";
 
@@ -20,5 +23,9 @@ export class IndexerCore implements ForIndexingEvents {
 
     await this.repo.saveEvent(event);
     return true;
+  }
+
+  syncDecodedAccount(account: SyncedAccountInput): Promise<void> {
+    return this.repo.upsertSyncedAccount(account);
   }
 }

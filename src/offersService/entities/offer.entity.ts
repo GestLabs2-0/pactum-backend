@@ -4,7 +4,7 @@ import { BaseEntity } from "@/shared/entities/base.entity";
 import { Marketplace } from "@/src/marketplacesService/entities/marketplace.entity";
 import { MarketplaceProvider } from "@/src/marketplacesService/entities/marketplaceProvider.entity";
 
-export type OfferPricingType = "Fixed";
+export type OfferPricingType = "Fixed" | "Custom" | "DateRange";
 export type OfferStatus = "Draft" | "Active" | "Closed";
 
 export interface OfferMetadata {
@@ -18,19 +18,19 @@ export interface OfferMetadata {
 
 @Entity("offers")
 export class Offer extends BaseEntity {
-  @Column({ type: "uuid", name: "marketplace_provider_id" })
-  marketplaceProviderId!: string;
+  @Column({ type: "uuid", nullable: true, name: "marketplace_provider_id" })
+  marketplaceProviderId!: string | null;
 
-  @ManyToOne(() => MarketplaceProvider)
+  @ManyToOne(() => MarketplaceProvider, { nullable: true })
   @JoinColumn({ name: "marketplace_provider_id" })
-  marketplaceProvider!: MarketplaceProvider;
+  marketplaceProvider!: MarketplaceProvider | null;
 
-  @Column({ type: "uuid", name: "marketplace_id" })
-  marketplaceId!: string;
+  @Column({ type: "uuid", nullable: true, name: "marketplace_id" })
+  marketplaceId!: string | null;
 
-  @ManyToOne(() => Marketplace)
+  @ManyToOne(() => Marketplace, { nullable: true })
   @JoinColumn({ name: "marketplace_id" })
-  marketplace!: Marketplace;
+  marketplace!: Marketplace | null;
 
   @Column({ type: "integer", nullable: true, name: "offer_id" })
   offerId!: number | null;

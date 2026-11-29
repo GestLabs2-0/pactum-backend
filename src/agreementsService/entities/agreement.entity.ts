@@ -7,6 +7,7 @@ import { Offer } from "@/src/offersService/entities/offer.entity";
 
 export type AgreementStatus =
   | "Pending"
+  | "Proposed"
   | "Funded"
   | "Submitted"
   | "Completed"
@@ -44,8 +45,14 @@ export class Agreement extends BaseEntity {
   @Column({ type: "varchar", length: 44, unique: true })
   pda!: string;
 
-  @Column({ type: "varchar", length: 44, unique: true, name: "vault_pda" })
-  vaultPda!: string;
+  @Column({
+    type: "varchar",
+    length: 44,
+    unique: true,
+    nullable: true,
+    name: "vault_pda",
+  })
+  vaultPda!: string | null;
 
   @Column({ type: "bigint" })
   nonce!: string;

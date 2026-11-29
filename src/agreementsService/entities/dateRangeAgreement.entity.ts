@@ -48,8 +48,14 @@ export class DateRangeAgreement extends BaseEntity {
   @Column({ type: "varchar", length: 44, unique: true })
   pda!: string;
 
-  @Column({ type: "varchar", length: 44, unique: true, name: "vault_pda" })
-  vaultPda!: string;
+  @Column({
+    type: "varchar",
+    length: 44,
+    unique: true,
+    nullable: true,
+    name: "vault_pda",
+  })
+  vaultPda!: string | null;
 
   @Column({ type: "bigint", name: "check_in" })
   checkIn!: string;

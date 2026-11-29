@@ -2,7 +2,11 @@ import { Column, Entity } from "typeorm";
 
 import { BaseEntity } from "@/shared/entities/base.entity";
 
-export type DisputeMode = "ArbiterOnly" | "DecentralizedJury" | "Hybrid";
+export type DisputeMode =
+  | "IntegratorOnly"
+  | "ArbiterOnly"
+  | "DecentralizedJury"
+  | "Hybrid";
 export type IntegratorPolicy =
   | "Permissionless"
   | "CommitteeApproval"
