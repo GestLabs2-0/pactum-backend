@@ -2,6 +2,7 @@ import type { Marketplace } from "@/src/marketplacesService/entities/marketplace
 import type {
   MarketplaceDetail,
   MarketplaceListFilter,
+  MarketplaceUserRoles,
 } from "@/src/marketplacesService/ports/drivens/ForMarketplacesRepo";
 
 export interface ForManagingMarketplaces {
@@ -10,4 +11,8 @@ export interface ForManagingMarketplaces {
     filter: MarketplaceListFilter,
   ): Promise<[Marketplace[], number]>;
   getDetailByPda(pda: string): Promise<MarketplaceDetail>;
+  getMyRoles(
+    marketplacePda: string,
+    privyDid: string,
+  ): Promise<MarketplaceUserRoles>;
 }

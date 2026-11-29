@@ -24,4 +24,15 @@ export class MarketplacesCore implements ForManagingMarketplaces {
     }
     return detail;
   }
+
+  async getMyRoles(marketplacePda: string, privyDid: string) {
+    const result = await this.repo.findMyRoles(marketplacePda, privyDid);
+    if (!result.marketplaceExists) {
+      throw new NotFoundException("Marketplace not found");
+    }
+    if (!result.userExists) {
+      throw new NotFoundException("User not found");
+    }
+    return result.roles;
+  }
 }

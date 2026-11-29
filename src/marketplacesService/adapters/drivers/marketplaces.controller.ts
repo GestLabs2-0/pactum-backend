@@ -1,5 +1,18 @@
-import { Controller, Get, Inject, Param, Query } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  Inject,
+  Param,
+  Query,
+  UnauthorizedException,
+  UseGuards,
+} from "@nestjs/common";
 
+import { CurrentUser } from "@/shared/auth/currentUser.decorator";
+import {
+  type AuthenticatedUser,
+  JwtAuthGuard,
+} from "@/shared/auth/jwtAuth.guard";
 import { ParseSolAddrPipe } from "@/shared/pipes/parseSolAddr.pipe";
 import {
   buildPaginatedResponse,
@@ -36,6 +49,24 @@ export class MarketplacesController {
         limit,
         total,
       },
+    );
+  }
+
+  @Get(":pda/roles/me")
+  @UseGuards(JwtAuthGuard)
+  async getMyRoles(
+    @Param("pda", new ParseSolAddrPipe("Invalid marketplace PDA")) pda: string,
+    @CurrentUser() authUser: AuthenticatedUser | undefined,
+  ) {
+    if (!authUser) {
+      throw new UnauthorizedException("Authentication required");
+    }
+
+    const roles = await this.marketplaces.getMyRoles(pda, authUser.privyDid);
+    return buildResponse(
+      roles,
+      "Marketplace roles retrieved successfully",
+      true,
     );
   }
 

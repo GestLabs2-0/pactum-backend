@@ -12,6 +12,7 @@ describe("MarketplacesCore", () => {
     findAll: jest.fn(),
     findPaginated: jest.fn(),
     findDetailByPda: jest.fn(),
+    findMyRoles: jest.fn(),
   });
 
   const sampleMarketplace = {
@@ -65,13 +66,57 @@ describe("MarketplacesCore", () => {
     expect(result).toEqual(expected);
   });
 
-  it("throws NotFoundException when marketplace does not exist", async () => {
+  it("throws NotFoundException when marketplace does not exist on detail", async () => {
     const repo = makeRepo();
     repo.findDetailByPda.mockResolvedValue(null);
     const core = new MarketplacesCore(repo);
 
     await expect(
       core.getDetailByPda("11111111111111111111111111111111"),
+    ).rejects.toThrow(NotFoundException);
+  });
+
+  it("returns client and provider roles when marketplace and user exist", async () => {
+    const repo = makeRepo();
+    repo.findMyRoles.mockResolvedValue({
+      marketplaceExists: true,
+      userExists: true,
+      roles: { client: null, provider: null },
+    });
+
+    const core = new MarketplacesCore(repo);
+    const result = await core.getMyRoles(
+      "11111111111111111111111111111111",
+      "did:privy:abc",
+    );
+    expect(result).toEqual({ client: null, provider: null });
+  });
+
+  it("throws NotFoundException when marketplace does not exist on roles", async () => {
+    const repo = makeRepo();
+    repo.findMyRoles.mockResolvedValue({
+      marketplaceExists: false,
+      userExists: true,
+      roles: { client: null, provider: null },
+    });
+
+    const core = new MarketplacesCore(repo);
+    await expect(
+      core.getMyRoles("11111111111111111111111111111111", "did:privy:abc"),
+    ).rejects.toThrow(NotFoundException);
+  });
+
+  it("throws NotFoundException when user does not exist on roles", async () => {
+    const repo = makeRepo();
+    repo.findMyRoles.mockResolvedValue({
+      marketplaceExists: true,
+      userExists: false,
+      roles: { client: null, provider: null },
+    });
+
+    const core = new MarketplacesCore(repo);
+    await expect(
+      core.getMyRoles("11111111111111111111111111111111", "did:privy:missing"),
     ).rejects.toThrow(NotFoundException);
   });
 });

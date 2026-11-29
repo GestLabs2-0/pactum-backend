@@ -11,6 +11,7 @@ import { MarketplaceIntegrator } from "@/src/marketplacesService/entities/market
 import { MarketplaceProvider } from "@/src/marketplacesService/entities/marketplaceProvider.entity";
 import { FOR_MANAGING_MARKETPLACES } from "@/src/marketplacesService/tokens";
 import { Offer } from "@/src/offersService/entities/offer.entity";
+import { User } from "@/src/usersService/entities/user.entity";
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { Offer } from "@/src/offersService/entities/offer.entity";
       MarketplaceIntegrator,
       MarketplaceArbiter,
       Offer,
+      User,
     ]),
   ],
   controllers: [MarketplacesController],
