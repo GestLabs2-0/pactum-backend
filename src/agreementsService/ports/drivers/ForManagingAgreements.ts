@@ -1,5 +1,6 @@
 import type { Agreement } from "@/src/agreementsService/entities/agreement.entity";
 import type {
+  AgreementDetail,
   AgreementRole,
   AgreementSummary,
 } from "@/src/agreementsService/ports/drivens/ForAgreementsRepo";
@@ -12,4 +13,5 @@ export interface ForManagingAgreements {
     limit: number,
     offset: number,
   ): Promise<[AgreementSummary[], number]>;
+  getDetailByPda(pda: string, privyDid: string): Promise<AgreementDetail>;
 }

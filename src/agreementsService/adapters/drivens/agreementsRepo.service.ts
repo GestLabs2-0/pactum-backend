@@ -5,6 +5,7 @@ import type { Repository } from "typeorm";
 import { Agreement } from "@/src/agreementsService/entities/agreement.entity";
 import { DateRangeAgreement } from "@/src/agreementsService/entities/dateRangeAgreement.entity";
 import type {
+  AgreementDetailLookup,
   AgreementRole,
   AgreementSummary,
   ForAgreementsRepo,
@@ -100,5 +101,55 @@ export class AgreementsRepoService implements ForAgreementsRepo {
       items: combined.slice(offset, offset + limit),
       total: combined.length,
     };
+  }
+
+  async findDetailByPdaForUser(
+    pda: string,
+    privyDid: string,
+  ): Promise<AgreementDetailLookup> {
+    const user = await this.userRepo.findOne({ where: { privyDid } });
+    if (!user) {
+      return { userExists: false, isParticipant: false, agreement: null };
+    }
+
+    const fixed = await this.repo.findOne({
+      where: { pda },
+      relations: {
+        offer: true,
+        marketplaceClient: true,
+        marketplaceProvider: true,
+      },
+    });
+    if (fixed) {
+      const isParticipant =
+        fixed.marketplaceClient?.userId === user.id ||
+        fixed.marketplaceProvider?.userId === user.id;
+      return {
+        userExists: true,
+        isParticipant,
+        agreement: { kind: "fixed", ...fixed },
+      };
+    }
+
+    const dateRange = await this.dateRangeRepo.findOne({
+      where: { pda },
+      relations: {
+        offer: true,
+        marketplaceClient: true,
+        marketplaceProvider: true,
+      },
+    });
+    if (dateRange) {
+      const isParticipant =
+        dateRange.marketplaceClient?.userId === user.id ||
+        dateRange.marketplaceProvider?.userId === user.id;
+      return {
+        userExists: true,
+        isParticipant,
+        agreement: { kind: "date_range", ...dateRange },
+      };
+    }
+
+    return { userExists: true, isParticipant: false, agreement: null };
   }
 }

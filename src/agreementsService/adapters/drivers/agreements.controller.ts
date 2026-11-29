@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Inject,
+  Param,
   Query,
   UnauthorizedException,
   UseGuards,
@@ -12,7 +13,11 @@ import {
   type AuthenticatedUser,
   JwtAuthGuard,
 } from "@/shared/auth/jwtAuth.guard";
-import { buildPaginatedResponse } from "@/shared/utils/buildResponse";
+import { ParseSolAddrPipe } from "@/shared/pipes/parseSolAddr.pipe";
+import {
+  buildPaginatedResponse,
+  buildResponse,
+} from "@/shared/utils/buildResponse";
 import type { ListAgreementsQueryDto } from "@/src/agreementsService/app/schemas/agreement.schemas";
 import type { ForManagingAgreements } from "@/src/agreementsService/ports/drivers/ForManagingAgreements";
 import { FOR_MANAGING_AGREEMENTS } from "@/src/agreementsService/tokens";
@@ -54,5 +59,19 @@ export class AgreementsController {
         total,
       },
     );
+  }
+
+  @Get(":pda")
+  @UseGuards(JwtAuthGuard)
+  async getByPda(
+    @Param("pda", new ParseSolAddrPipe("Invalid agreement PDA")) pda: string,
+    @CurrentUser() authUser: AuthenticatedUser | undefined,
+  ) {
+    if (!authUser) {
+      throw new UnauthorizedException("Authentication required");
+    }
+
+    const detail = await this.agreements.getDetailByPda(pda, authUser.privyDid);
+    return buildResponse(detail, "Agreement retrieved successfully", true);
   }
 }

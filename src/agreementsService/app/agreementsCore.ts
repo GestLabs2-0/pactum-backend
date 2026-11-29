@@ -1,6 +1,7 @@
-import { NotFoundException } from "@nestjs/common";
+import { ForbiddenException, NotFoundException } from "@nestjs/common";
 
 import type {
+  AgreementDetail,
   AgreementRole,
   AgreementSummary,
   ForAgreementsRepo,
@@ -30,5 +31,22 @@ export class AgreementsCore implements ForManagingAgreements {
       throw new NotFoundException("User not found");
     }
     return [result.items, result.total];
+  }
+
+  async getDetailByPda(
+    pda: string,
+    privyDid: string,
+  ): Promise<AgreementDetail> {
+    const result = await this.repo.findDetailByPdaForUser(pda, privyDid);
+    if (!result.userExists) {
+      throw new NotFoundException("User not found");
+    }
+    if (!result.agreement) {
+      throw new NotFoundException("Agreement not found");
+    }
+    if (!result.isParticipant) {
+      throw new ForbiddenException("Access denied to this agreement");
+    }
+    return result.agreement;
   }
 }
