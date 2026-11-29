@@ -6,9 +6,16 @@ export interface MarketplaceListFilter {
   offset: number;
 }
 
+export interface MarketplaceDetail {
+  marketplace: Marketplace;
+  providersCount: number;
+  activeOffersCount: number;
+}
+
 export interface ForMarketplacesRepo {
   findAll(): Promise<Marketplace[]>;
   findPaginated(
     filter: MarketplaceListFilter,
   ): Promise<[Marketplace[], number]>;
+  findDetailByPda(pda: string): Promise<MarketplaceDetail | null>;
 }

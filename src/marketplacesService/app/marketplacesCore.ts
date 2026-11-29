@@ -1,3 +1,5 @@
+import { NotFoundException } from "@nestjs/common";
+
 import type {
   ForMarketplacesRepo,
   MarketplaceListFilter,
@@ -13,5 +15,13 @@ export class MarketplacesCore implements ForManagingMarketplaces {
 
   listPaginated(filter: MarketplaceListFilter) {
     return this.repo.findPaginated(filter);
+  }
+
+  async getDetailByPda(pda: string) {
+    const detail = await this.repo.findDetailByPda(pda);
+    if (!detail) {
+      throw new NotFoundException("Marketplace not found");
+    }
+    return detail;
   }
 }
