@@ -1,4 +1,5 @@
 import type { User } from "@/src/usersService/entities/user.entity";
+import type { UserProfileWithRoles } from "@/src/usersService/ports/drivens/ForUsersRepo";
 
 export interface SyncUserCommand {
   privyDid: string;
@@ -10,4 +11,5 @@ export interface SyncUserCommand {
 export interface ForManagingUsers {
   getByPrivyDid(privyDid: string): Promise<User | null>;
   syncUser(command: SyncUserCommand): Promise<User>;
+  getMe(privyDid: string): Promise<UserProfileWithRoles>;
 }

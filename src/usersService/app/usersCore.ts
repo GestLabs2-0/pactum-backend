@@ -1,4 +1,4 @@
-import { BadRequestException } from "@nestjs/common";
+import { BadRequestException, NotFoundException } from "@nestjs/common";
 
 import type { ForUsersRepo } from "@/src/usersService/ports/drivens/ForUsersRepo";
 import type {
@@ -24,5 +24,13 @@ export class UsersCore implements ForManagingUsers {
       email: command.email,
       name: command.name,
     });
+  }
+
+  async getMe(privyDid: string) {
+    const profile = await this.repo.findProfileWithRolesByPrivyDid(privyDid);
+    if (!profile) {
+      throw new NotFoundException("User not found");
+    }
+    return profile;
   }
 }

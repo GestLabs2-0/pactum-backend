@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   Inject,
   Post,
@@ -44,5 +45,27 @@ export class UsersController {
     });
 
     return buildResponse(user, "User synced successfully", true);
+  }
+
+  @Get("me")
+  @UseGuards(JwtAuthGuard)
+  async me(@CurrentUser() authUser: AuthenticatedUser | undefined) {
+    if (!authUser) {
+      throw new UnauthorizedException("Authentication required");
+    }
+
+    const { user, clientProfiles, providerProfiles } = await this.users.getMe(
+      authUser.privyDid,
+    );
+
+    return buildResponse(
+      {
+        ...user,
+        clientProfiles,
+        providerProfiles,
+      },
+      "User profile retrieved successfully",
+      true,
+    );
   }
 }
